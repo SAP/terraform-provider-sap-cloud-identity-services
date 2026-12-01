@@ -5,6 +5,9 @@
 
 # Terraform Provider for for SAP Cloud Identity Services
 
+> [!IMPORTANT]
+> This project is currently on hold. The existing implementation has known stability limitations that prevent us from releasing version 1.0.0 at this time. The current version remains available and we will continue to monitor and address blocking issues as capacity allows. We appreciate your understanding.
+
 ## About This Project
 
 The Terraform provider for SAP Cloud Identity Services allows the management of resources on the [SAP Cloud Identity Services](https://help.sap.com/docs/cloud-identity-services) via [Terraform](https://terraform.io/).
