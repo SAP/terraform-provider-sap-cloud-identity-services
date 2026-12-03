@@ -211,31 +211,31 @@ func redactCredentials() recorder.HookFunc {
 
 		// redact access tokens from OAuth2 token responses
 		if strings.Contains(i.Response.Body, "access_token") {
-			reToken := regexp.MustCompile(`"access_token"\s*:\s*"[^"]*"`)
+			reToken := regexp.MustCompile(`"access_token"\s*:\s*"(?:[^"\\]|\\.)*"`)
 			i.Response.Body = reToken.ReplaceAllString(i.Response.Body, `"access_token":"REDACTED"`)
 		}
 
 		if strings.Contains(i.Response.Body, "base64Certificate") {
-			reBindingSecret := regexp.MustCompile(`"base64Certificate" : "(.*?)"`)
+			reBindingSecret := regexp.MustCompile(`"base64Certificate"\s*:\s*"(?:[^"\\]|\\.)*"`)
 			i.Response.Body = reBindingSecret.ReplaceAllString(i.Response.Body, `"base64Certificate" : "-----BEGIN CERTIFICATE-----\nredacted\n-----END CERTIFICATE-----"`)
 		}
 
 		if strings.Contains(i.Request.Body, "base64Certificate") {
-			reBindingSecret := regexp.MustCompile(`"base64Certificate":"(.*?)"`)
+			reBindingSecret := regexp.MustCompile(`"base64Certificate"\s*:\s*"(?:[^"\\]|\\.)*"`)
 			i.Request.Body = reBindingSecret.ReplaceAllString(i.Request.Body, `"base64Certificate":"-----BEGIN CERTIFICATE-----\nredacted\n-----END CERTIFICATE-----"`)
 		}
 
 		// redact application secret response fields that may contain live credentials
 		if strings.Contains(i.Response.Body, `"secret"`) {
-			reSecret := regexp.MustCompile(`"secret"\s*:\s*"[^"]*"`)
+			reSecret := regexp.MustCompile(`"secret"\s*:\s*"(?:[^"\\]|\\.)*"`)
 			i.Response.Body = reSecret.ReplaceAllString(i.Response.Body, `"secret" : "REDACTED"`)
 		}
 		if strings.Contains(i.Response.Body, `"clientId"`) {
-			reClientId := regexp.MustCompile(`"clientId"\s*:\s*"[^"]*"`)
+			reClientId := regexp.MustCompile(`"clientId"\s*:\s*"(?:[^"\\]|\\.)*"`)
 			i.Response.Body = reClientId.ReplaceAllString(i.Response.Body, `"clientId" : "REDACTED"`)
 		}
 		if strings.Contains(i.Response.Body, `"hint"`) {
-			reHint := regexp.MustCompile(`"hint"\s*:\s*"[^"]*"`)
+			reHint := regexp.MustCompile(`"hint"\s*:\s*"(?:[^"\\]|\\.)*"`)
 			i.Response.Body = reHint.ReplaceAllString(i.Response.Body, `"hint" : "REDACTED"`)
 		}
 

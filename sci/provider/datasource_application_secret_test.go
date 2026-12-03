@@ -25,7 +25,7 @@ func TestDataSourceClientSecret(t *testing.T) {
 					Check: resource.ComposeAggregateTestCheckFunc(
 						resource.TestCheckResourceAttr("data.sci_application_secret.testSecret", "id", "88e88cc8-e6a8-4b19-be68-a6ea3f8c3e5e"),
 						resource.TestCheckResourceAttr("data.sci_application_secret.testSecret", "application_id", "ca60ce62-efcf-4a04-8ce7-86405c7d1926"),
-						resource.TestCheckResourceAttr("data.sci_application_secret.testSecret", "hint", "7SA:"),
+						resource.TestCheckResourceAttr("data.sci_application_secret.testSecret", "hint", "REDACTED"),
 						resource.TestCheckResourceAttr("data.sci_application_secret.testSecret", "description", "terraform-test"),
 					),
 				},
