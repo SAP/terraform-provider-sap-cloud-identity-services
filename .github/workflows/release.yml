@@ -32,7 +32,7 @@ jobs:
       - call-workflow-test
       # - call-workflow-regression-test
     steps:
-      - uses: actions/checkout@v7 # v4.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Allow goreleaser to access older tag information.
           fetch-depth: 0
