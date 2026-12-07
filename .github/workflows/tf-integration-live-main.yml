@@ -69,7 +69,7 @@ jobs:
           TF_VAR_certificate: ${{ secrets.PEM_CERTIFICATE_STRING }}
           TF_VAR_password: ${{ secrets.SCI_USER_PASSWORD }}
         run: |
-          echo "$P12_CERTIFICATE_BASE64_STRING" | base64 --decode > $PATH_TO_TFSCRIPT/cert.p12
+          echo "$P12_CERTIFICATE_BASE64_STRING" | base64 --decode > /tmp/cert.p12
 
           MAX_RETRIES=3
           RETRY_DELAY=10
@@ -81,7 +81,7 @@ jobs:
 
             terraform -chdir=$PATH_TO_TFSCRIPT apply \
               -var tenant_url="${{ secrets.LIVE_TENANT_URL }}" \
-              -var certificate_file_path="cert.p12" \
+              -var certificate_file_path="/tmp/cert.p12" \
               -parallelism=2 \
               -auto-approve -no-color || EXIT_CODE=$?
 
@@ -114,7 +114,7 @@ jobs:
           TF_VAR_certificate: ${{ secrets.PEM_CERTIFICATE_STRING }}
           TF_VAR_password: ${{ secrets.SCI_USER_PASSWORD }}
         run: |
-          echo "$P12_CERTIFICATE_BASE64_STRING" | base64 --decode > $PATH_TO_TFSCRIPT/cert.p12
+          echo "$P12_CERTIFICATE_BASE64_STRING" | base64 --decode > /tmp/cert.p12
 
           MAX_RETRIES=3
           RETRY_DELAY=10
@@ -126,7 +126,7 @@ jobs:
 
             terraform -chdir=$PATH_TO_TFSCRIPT destroy \
               -var tenant_url="${{ secrets.LIVE_TENANT_URL }}" \
-              -var certificate_file_path="cert.p12" \
+              -var certificate_file_path="/tmp/cert.p12" \
               -auto-approve -no-color || EXIT_CODE=$?
 
             if [ ${EXIT_CODE:-0} -eq 0 ]; then
