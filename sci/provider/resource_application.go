@@ -175,10 +175,6 @@ func (r *applicationResource) Schema(_ context.Context, _ resource.SchemaRequest
 							"fallback_attribute": schema.SingleNestedAttribute{
 								MarkdownDescription: "The fallback attribute used to identify the user when the primary subject name identifier is not available.",
 								Optional:            true,
-								Computed:            true,
-								PlanModifiers: []planmodifier.Object{
-									objectplanmodifier.UseStateForUnknown(),
-								},
 								Attributes: map[string]schema.Attribute{
 									"source": schema.StringAttribute{
 										MarkdownDescription: "The source of the fallback attribute.",
@@ -1147,6 +1143,45 @@ func stateModify(ctx context.Context, plan applicationData, state *applicationDa
 				return diags
 			}
 
+		}
+
+		// The API stores a removed fallback as "none", which Read maps to null.
+		// Keep an explicit fallback_attribute.value = "none" so apply stays consistent.
+		if !planData.SubjectNameIdentifier.IsNull() && !planData.SubjectNameIdentifier.IsUnknown() &&
+			!stateData.SubjectNameIdentifier.IsNull() && !stateData.SubjectNameIdentifier.IsUnknown() {
+			var planSubject, stateSubject subjectNameIdentifierData
+			diags = planData.SubjectNameIdentifier.As(ctx, &planSubject, basetypes.ObjectAsOptions{
+				UnhandledNullAsEmpty:    true,
+				UnhandledUnknownAsEmpty: true,
+			})
+			if diags.HasError() {
+				return diags
+			}
+			diags = stateData.SubjectNameIdentifier.As(ctx, &stateSubject, basetypes.ObjectAsOptions{
+				UnhandledNullAsEmpty:    true,
+				UnhandledUnknownAsEmpty: true,
+			})
+			if diags.HasError() {
+				return diags
+			}
+			if !planSubject.FallbackAttribute.IsNull() && !planSubject.FallbackAttribute.IsUnknown() &&
+				stateSubject.FallbackAttribute.IsNull() {
+				var fallback fallbackSubjectNameIdentifierData
+				diags = planSubject.FallbackAttribute.As(ctx, &fallback, basetypes.ObjectAsOptions{
+					UnhandledNullAsEmpty:    true,
+					UnhandledUnknownAsEmpty: true,
+				})
+				if diags.HasError() {
+					return diags
+				}
+				if fallback.Value.ValueString() == "none" {
+					stateSubject.FallbackAttribute = planSubject.FallbackAttribute
+					stateData.SubjectNameIdentifier, diags = types.ObjectValueFrom(ctx, subjectNameIdentitfierObjType, stateSubject)
+					if diags.HasError() {
+						return diags
+					}
+				}
+			}
 		}
 
 		// If the plan explicitly set assertion_attributes to an empty list, store [] in state.
